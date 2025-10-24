@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: kami
+  datasource:
+    url: jdbc:h2:mem:kami;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000
+
+logging:
+  level:
+    com.example.kami: INFO
