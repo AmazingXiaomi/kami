@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.card.persistence.mybatis.ProjectTypeMapper">
+
+    <resultMap id="ProjectTypeResultMap" type="com.example.card.persistence.domain.ProjectType">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="active" column="is_active"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, code, name, description, is_active, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO project_type (code, name, description, is_active)
+        VALUES (#{code}, #{name}, #{description}, #{active})
+    </insert>
+
+    <update id="update">
+        UPDATE project_type
+        SET name = #{name},
+            description = #{description},
+            is_active = #{active}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" resultMap="ProjectTypeResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM project_type
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultMap="ProjectTypeResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM project_type
+        WHERE code = #{code}
+    </select>
+
+    <select id="findAll" resultMap="ProjectTypeResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM project_type
+        ORDER BY name
+    </select>
+
+    <delete id="delete">
+        DELETE FROM project_type WHERE id = #{id}
+    </delete>
+</mapper>

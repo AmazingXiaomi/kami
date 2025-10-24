@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.card.persistence.mybatis.CardKeyMapper">
+
+    <resultMap id="CardKeyResultMap" type="com.example.card.persistence.domain.CardKey">
+        <id property="id" column="id"/>
+        <result property="projectTypeId" column="project_type_id"/>
+        <result property="cardToken" column="card_token"/>
+        <result property="cardType" column="card_type" javaType="com.example.card.persistence.domain.enums.CardType"/>
+        <association property="statusDetail" javaType="com.example.card.persistence.domain.value.CardStatusDetail">
+            <result property="status" column="status" javaType="com.example.card.persistence.domain.enums.CardStatus"/>
+            <result property="statusChangedAt" column="status_changed_at"/>
+            <result property="statusReason" column="status_reason"/>
+        </association>
+        <result property="issuedAt" column="issued_at"/>
+        <result property="activatedAt" column="activated_at"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="revokedAt" column="revoked_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, project_type_id, card_token, card_type, status, status_changed_at, status_reason,
+        issued_at, activated_at, expires_at, revoked_at, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO card_key (
+            project_type_id,
+            card_token,
+            card_type,
+            status,
+            status_changed_at,
+            status_reason,
+            issued_at,
+            activated_at,
+            expires_at,
+            revoked_at
+        ) VALUES (
+            #{projectTypeId},
+            #{cardToken},
+            #{cardType},
+            #{statusDetail.status},
+            #{statusDetail.statusChangedAt},
+            #{statusDetail.statusReason},
+            #{issuedAt},
+            #{activatedAt},
+            #{expiresAt},
+            #{revokedAt}
+        )
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO card_key (
+            project_type_id,
+            card_token,
+            card_type,
+            status,
+            status_changed_at,
+            status_reason,
+            issued_at,
+            activated_at,
+            expires_at,
+            revoked_at
+        ) VALUES
+        <foreach collection="cardKeys" item="item" separator=",">
+            (
+                #{item.projectTypeId},
+                #{item.cardToken},
+                #{item.cardType},
+                #{item.statusDetail.status},
+                #{item.statusDetail.statusChangedAt},
+                #{item.statusDetail.statusReason},
+                #{item.issuedAt},
+                #{item.activatedAt},
+                #{item.expiresAt},
+                #{item.revokedAt}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE card_key
+        SET status = #{statusDetail.status},
+            status_changed_at = #{statusDetail.statusChangedAt},
+            status_reason = #{statusDetail.statusReason}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markRevoked">
+        UPDATE card_key
+        SET revoked_at = #{revokedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" resultMap="CardKeyResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_key
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCardToken" resultMap="CardKeyResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_key
+        WHERE card_token = #{cardToken}
+    </select>
+
+    <select id="findActiveByProjectType" resultMap="CardKeyResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_key
+        WHERE project_type_id = #{projectTypeId}
+          AND status = 'ACTIVE'
+        ORDER BY issued_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.card.persistence.mybatis.CardDeviceMapper">
+
+    <resultMap id="CardDeviceResultMap" type="com.example.card.persistence.domain.CardDevice">
+        <id property="id" column="id"/>
+        <result property="cardId" column="card_id"/>
+        <result property="deviceIdentifier" column="device_identifier"/>
+        <result property="deviceFingerprint" column="device_fingerprint"/>
+        <result property="trusted" column="is_trusted"/>
+        <result property="registeredAt" column="registered_at"/>
+        <result property="lastVerifiedAt" column="last_verified_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, card_id, device_identifier, device_fingerprint, is_trusted,
+        registered_at, last_verified_at, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO card_device (
+            card_id,
+            device_identifier,
+            device_fingerprint,
+            is_trusted,
+            registered_at,
+            last_verified_at
+        ) VALUES (
+            #{cardId},
+            #{deviceIdentifier},
+            #{deviceFingerprint},
+            #{trusted},
+            #{registeredAt},
+            #{lastVerifiedAt}
+        )
+    </insert>
+
+    <select id="findById" resultMap="CardDeviceResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_device
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCardAndIdentifier" resultMap="CardDeviceResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_device
+        WHERE card_id = #{cardId}
+          AND device_identifier = #{deviceIdentifier}
+    </select>
+
+    <select id="findByCard" resultMap="CardDeviceResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_device
+        WHERE card_id = #{cardId}
+        ORDER BY registered_at DESC
+    </select>
+
+    <select id="findTrustedByCard" resultMap="CardDeviceResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_device
+        WHERE card_id = #{cardId}
+          AND is_trusted = 1
+        ORDER BY (last_verified_at IS NULL), last_verified_at DESC
+    </select>
+
+    <update id="updateTrust">
+        UPDATE card_device
+        SET is_trusted = #{trusted},
+            last_verified_at = #{lastVerifiedAt}
+        WHERE id = #{id}
+    </update>
+</mapper>

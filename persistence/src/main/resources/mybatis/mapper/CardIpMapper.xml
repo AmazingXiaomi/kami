@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.card.persistence.mybatis.CardIpMapper">
+
+    <resultMap id="CardIpResultMap" type="com.example.card.persistence.domain.CardIp">
+        <id property="id" column="id"/>
+        <result property="cardId" column="card_id"/>
+        <result property="ipAddress" column="ip_address"/>
+        <result property="trusted" column="is_trusted"/>
+        <result property="firstSeenAt" column="first_seen_at"/>
+        <result property="lastSeenAt" column="last_seen_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, card_id, ip_address, is_trusted, first_seen_at, last_seen_at, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO card_ip (
+            card_id,
+            ip_address,
+            is_trusted,
+            first_seen_at,
+            last_seen_at
+        ) VALUES (
+            #{cardId},
+            #{ipAddress},
+            #{trusted},
+            #{firstSeenAt},
+            #{lastSeenAt}
+        )
+    </insert>
+
+    <select id="findById" resultMap="CardIpResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_ip
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCardAndAddress" resultMap="CardIpResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_ip
+        WHERE card_id = #{cardId}
+          AND ip_address = #{ipAddress}
+    </select>
+
+    <select id="findByCard" resultMap="CardIpResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_ip
+        WHERE card_id = #{cardId}
+        ORDER BY first_seen_at DESC
+    </select>
+
+    <select id="findTrustedByCard" resultMap="CardIpResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_ip
+        WHERE card_id = #{cardId}
+          AND is_trusted = 1
+        ORDER BY (last_seen_at IS NULL), last_seen_at DESC
+    </select>
+
+    <update id="updateLastSeen">
+        UPDATE card_ip
+        SET is_trusted = #{trusted},
+            last_seen_at = #{lastSeenAt}
+        WHERE id = #{id}
+    </update>
+</mapper>

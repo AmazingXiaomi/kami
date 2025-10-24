@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.card.persistence.mybatis.CardUseLogMapper">
+
+    <resultMap id="CardUseLogResultMap" type="com.example.card.persistence.domain.CardUseLog">
+        <id property="id" column="id"/>
+        <result property="cardId" column="card_id"/>
+        <result property="projectTypeId" column="project_type_id"/>
+        <result property="cardDeviceId" column="card_device_id"/>
+        <result property="ipAddress" column="ip_address"/>
+        <result property="outcome" column="outcome" javaType="com.example.card.persistence.domain.enums.UsageOutcome"/>
+        <result property="resultCode" column="result_code"/>
+        <result property="resultMessage" column="result_message"/>
+        <result property="amount" column="amount"/>
+        <result property="currency" column="currency"/>
+        <result property="occurredAt" column="occurred_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, card_id, project_type_id, card_device_id, ip_address, outcome,
+        result_code, result_message, amount, currency, occurred_at, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO card_use_log (
+            card_id,
+            project_type_id,
+            card_device_id,
+            ip_address,
+            outcome,
+            result_code,
+            result_message,
+            amount,
+            currency,
+            occurred_at,
+            created_at
+        ) VALUES (
+            #{cardId},
+            #{projectTypeId},
+            #{cardDeviceId},
+            #{ipAddress},
+            #{outcome},
+            #{resultCode},
+            #{resultMessage},
+            #{amount},
+            #{currency},
+            #{occurredAt},
+            #{createdAt}
+        )
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO card_use_log (
+            card_id,
+            project_type_id,
+            card_device_id,
+            ip_address,
+            outcome,
+            result_code,
+            result_message,
+            amount,
+            currency,
+            occurred_at,
+            created_at
+        ) VALUES
+        <foreach collection="logs" item="item" separator=",">
+            (
+                #{item.cardId},
+                #{item.projectTypeId},
+                #{item.cardDeviceId},
+                #{item.ipAddress},
+                #{item.outcome},
+                #{item.resultCode},
+                #{item.resultMessage},
+                #{item.amount},
+                #{item.currency},
+                #{item.occurredAt},
+                #{item.createdAt}
+            )
+        </foreach>
+    </insert>
+
+    <select id="findRecentByCard" resultMap="CardUseLogResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_use_log
+        WHERE card_id = #{cardId}
+        ORDER BY occurred_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findRecentByProjectType" resultMap="CardUseLogResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM card_use_log
+        WHERE project_type_id = #{projectTypeId}
+        ORDER BY occurred_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>
