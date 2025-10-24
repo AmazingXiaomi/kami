@@ -10,3 +10,10 @@ pytestdebug.log
 .cache/
 .idea/
 .DS_Store
+
+# Java / Maven build outputs
+.mvn/
+target/
+persistence/target/
+*.class
+*.iml
